@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Fingerprint ATM</title>
+
+<style>
+body{
+font-family:Arial;
+text-align:center;
+background:#eaf4ff;
+}
+
+.container{
+margin-top:100px;
+}
+
+input,button{
+padding:10px;
+margin:10px;
+width:250px;
+}
+
+button{
+background:blue;
+color:white;
+border:none;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Fingerprint ATM</h1>
+
+<input
+type="text"
+id="card"
+placeholder="Enter Card Number">
+
+<br>
+
+<input
+type="password"
+id="pin"
+placeholder="Enter PIN">
+
+<br>
+
+<button onclick="scan()">
+Scan Fingerprint
+</button>
+
+<p id="result"></p>
+
+</div>
+
+<script>
+
+function scan(){
+
+let card=
+document.getElementById("card").value;
+
+let pin=
+document.getElementById("pin").value;
+
+if(card && pin){
+
+document.getElementById(
+"result"
+).innerHTML=
+"Fingerprint Verified";
+
+}
+
+else{
+
+document.getElementById(
+"result"
+).innerHTML=
+"Enter details";
+
+}
+
+}
+
+</script>
+
+</body>
+
+</html>
