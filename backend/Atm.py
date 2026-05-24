@@ -1,51 +1,105 @@
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 import hashlib
 
 app = Flask(__name__)
 
-# Demo user data
+# Enable frontend-backend connection
+CORS(app)
+
+# -----------------------------
+# Demo ATM User
+# -----------------------------
 USER = {
     "card_number": "123456",
-    # hashed version of PIN: 1234
     "pin": hashlib.sha256("1234".encode()).hexdigest(),
     "attempts": 0,
     "locked": False
 }
 
+
+# -----------------------------
+# Function to hash PIN
+# -----------------------------
 def hash_pin(pin):
     return hashlib.sha256(pin.encode()).hexdigest()
 
 
-@app.route("/atm-login", methods=["POST"])
-def atm_login():
-    data = request.json
+# -----------------------------
+# Verify Route
+# -----------------------------
+@app.route("/verify", methods=["POST"])
+def verify():
 
-    card = data.get("card_number")
+    data = request.get_json()
+
+    card = data.get("card")
     pin = data.get("pin")
 
+    # Check if card locked
     if USER["locked"]:
-        return jsonify({"message": "Card locked"}), 403
 
+        return jsonify({
+            "status": "failed",
+            "message": "Card Locked"
+        }), 403
+
+    # Check card number
     if card != USER["card_number"]:
-        return jsonify({"message": "Invalid card"}), 401
 
+        return jsonify({
+            "status": "failed",
+            "message": "Invalid Card Number"
+        }), 401
+
+    # Check PIN
     if hash_pin(pin) == USER["pin"]:
+
         USER["attempts"] = 0
-        return jsonify({"message": "Login success"})
+
+        # Simulated fingerprint verification
+        fingerprint_verified = True
+
+        if fingerprint_verified:
+
+            return jsonify({
+                "status": "success",
+                "message": "Fingerprint Verified Successfully"
+            })
+
+        else:
+
+            return jsonify({
+                "status": "failed",
+                "message": "Fingerprint Verification Failed"
+            }), 401
+
     else:
+
         USER["attempts"] += 1
 
+        remaining = 3 - USER["attempts"]
+
+        # Lock card after 3 attempts
         if USER["attempts"] >= 3:
+
             USER["locked"] = True
+
             return jsonify({
-                "message": "Too many attempts. Card locked"
+                "status": "failed",
+                "message": "Too many attempts. Card Locked"
             }), 403
 
         return jsonify({
+            "status": "failed",
             "message": "Wrong PIN",
-            "remaining": 3 - USER["attempts"]
+            "remaining_attempts": remaining
         }), 401
 
 
+# -----------------------------
+# Run Flask App
+# -----------------------------
 if __name__ == "__main__":
+
     app.run(debug=True)

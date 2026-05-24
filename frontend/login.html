@@ -1,94 +1,170 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-<title>Fingerprint ATM</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fingerprint ATM</title>
 
-<style>
-body{
-font-family:Arial;
-text-align:center;
-background:#eaf4ff;
-}
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eaf4ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
 
-.container{
-margin-top:100px;
-}
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px gray;
+            text-align: center;
+            width: 350px;
+        }
 
-input,button{
-padding:10px;
-margin:10px;
-width:250px;
-}
+        h1 {
+            color: #003366;
+        }
 
-button{
-background:blue;
-color:white;
-border:none;
-}
-</style>
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid gray;
+            border-radius: 5px;
+        }
 
+        button {
+            width: 95%;
+            padding: 12px;
+            background: blue;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: darkblue;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container">
+    <div class="container">
 
-<h1>Fingerprint ATM</h1>
+        <h1>Fingerprint ATM</h1>
 
-<input
-type="text"
-id="card"
-placeholder="Enter Card Number">
+        <input
+            type="text"
+            id="card"
+            placeholder="Enter Card Number">
 
-<br>
+        <input
+            type="password"
+            id="pin"
+            placeholder="Enter PIN">
 
-<input
-type="password"
-id="pin"
-placeholder="Enter PIN">
+        <button onclick="scanFingerprint()">
+            Scan Fingerprint
+        </button>
 
-<br>
+        <p id="result"></p>
 
-<button onclick="scan()">
-Scan Fingerprint
-</button>
+    </div>
 
-<p id="result"></p>
+    <script>
 
-</div>
+        async function scanFingerprint() {
 
-<script>
+            let card =
+                document.getElementById("card").value;
 
-function scan(){
+            let pin =
+                document.getElementById("pin").value;
 
-let card=
-document.getElementById("card").value;
+            let result =
+                document.getElementById("result");
 
-let pin=
-document.getElementById("pin").value;
+            // Validation
+            if (card === "" || pin === "") {
 
-if(card && pin){
+                result.innerHTML =
+                    "Please enter card number and PIN";
 
-document.getElementById(
-"result"
-).innerHTML=
-"Fingerprint Verified";
+                result.className = "error";
 
-}
+                return;
+            }
 
-else{
+            try {
 
-document.getElementById(
-"result"
-).innerHTML=
-"Enter details";
+                // Send data to Python backend
+                let response = await fetch(
+                    "http://127.0.0.1:5000/verify",
+                    {
+                        method: "POST",
 
-}
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
 
-}
+                        body: JSON.stringify({
+                            card: card,
+                            pin: pin
+                        })
+                    }
+                );
 
-</script>
+                let data = await response.json();
+
+                if (data.status === "success") {
+
+                    result.innerHTML =
+                        "Fingerprint Verified Successfully";
+
+                    result.className = "success";
+
+                }
+                else {
+
+                    result.innerHTML =
+                        "Verification Failed";
+
+                    result.className = "error";
+                }
+
+            }
+            catch (error) {
+
+                result.innerHTML =
+                    "Server Connection Error";
+
+                result.className = "error";
+
+                console.log(error);
+            }
+        }
+
+    </script>
 
 </body>
 
