@@ -19,7 +19,8 @@ USER = {
 
 
 # -----------------------------
-# Function to hash PIN
+# Function to hash PINgit status
+
 # -----------------------------
 def hash_pin(pin):
     return hashlib.sha256(pin.encode()).hexdigest()
